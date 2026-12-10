@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "glowbloom",
+  "version": "${version}",
+  "name": "GlowBloom",
+  "description": "Selective glow / bloom post-effect (stage 1: bloom pipeline).",
+  "authors": [],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25"
+  }
+}

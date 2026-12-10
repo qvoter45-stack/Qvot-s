@@ -1,0 +1,199 @@
+{
+  "targets": {
+    "bright": {},
+    "swap": {},
+    "d1": {
+      "width": 960,
+      "height": 540
+    },
+    "d2": {
+      "width": 480,
+      "height": 270
+    },
+    "d3": {
+      "width": 240,
+      "height": 135
+    },
+    "d4": {
+      "width": 120,
+      "height": 68
+    },
+    "d5": {
+      "width": 60,
+      "height": 34
+    }
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/glowbloom_prefilter",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Depth",
+          "target": "minecraft:main",
+          "use_depth_buffer": true
+        }
+      ],
+      "output": "bright",
+      "uniforms": {
+        "PrefilterConfig": [
+          {
+            "name": "Params",
+            "type": "vec4",
+            "value": [
+              0.8,
+              0.25,
+              0.65,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/glowbloom_down",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "bright",
+          "bilinear": true
+        }
+      ],
+      "output": "d1"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/glowbloom_down",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "d1",
+          "bilinear": true
+        }
+      ],
+      "output": "d2"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/glowbloom_down",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "d2",
+          "bilinear": true
+        }
+      ],
+      "output": "d3"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/glowbloom_down",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "d3",
+          "bilinear": true
+        }
+      ],
+      "output": "d4"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/glowbloom_down",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "d4",
+          "bilinear": true
+        }
+      ],
+      "output": "d5"
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/glowbloom_composite",
+      "inputs": [
+        {
+          "sampler_name": "Scene",
+          "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "B0",
+          "target": "d2",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "B1",
+          "target": "d3",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "B2",
+          "target": "d4",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "B3",
+          "target": "d5",
+          "bilinear": true
+        }
+      ],
+      "output": "swap",
+      "uniforms": {
+        "CompositeConfig": [
+          {
+            "name": "Weights",
+            "type": "vec4",
+            "value": [
+              0.55,
+              0.45,
+              0.35,
+              0.25
+            ]
+          },
+          {
+            "name": "Mix",
+            "type": "vec4",
+            "value": [
+              0.9,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "swap"
+        }
+      ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
