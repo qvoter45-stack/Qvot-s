@@ -19,9 +19,10 @@ layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
 
 void main() {
-    // Sky, sun, clouds-at-infinity: never bloom.
+    // Minecraft 26.x uses reverse-Z: the depth buffer is cleared to 0.0,
+    // so sky / sun / far background has depth ~ 0.0. Never bloom those.
     float depth = texture(DepthSampler, texCoord).r;
-    if (depth >= 0.99999) {
+    if (depth <= 0.00001) {
         fragColor = vec4(0.0, 0.0, 0.0, 1.0);
         return;
     }
@@ -35,7 +36,9 @@ void main() {
     float soft = clamp(peak - Params.x + knee, 0.0, 2.0 * knee);
     soft = soft * soft / (4.0 * knee);
     float contrib = max(soft, peak - Params.x);
-    float w = contrib / max(peak, 1e-4);
+    // Rescale so a pixel at full brightness gives full output (otherwise only
+    // (peak - threshold) survives and the glow is nearly invisible).
+    float w = contrib / max(1.0 - Params.x, 0.05) / max(peak, 1e-4);
 
     // Coloured light glows more than plain white (snow, bright full blocks).
     float chroma = (peak - low) / max(peak, 1e-4);
